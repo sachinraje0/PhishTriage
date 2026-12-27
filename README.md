@@ -1,78 +1,132 @@
-# PhishTriage
+# PhishTriage – Offline Phishing & Fake Invoice Detection
 
-**Offline phishing and fake invoice triage for small businesses**  
-Team CyberShadows · HLT-SEC-42
+## 1. Project Information
+- **Hackathon:** HyperLearningTech Winter Hackathon '26 (24 Hours Online)
+- **Track:** AI/ML & Cybersecurity
+- **Problem Statement ID:** HLT-SEC-42
+- **Project Name:** PhishTriage
+- **Registration ID:** HLT-W26-SSVSH
+- **Team Name:** Cyber Shadows.
+- **Project Type:** Web-Based Cybersecurity Tool
+- **Team Size:** 4 Members
+### i. Team Members and Responsibilities 
+- Sachin Raje - Integration & Documentation
+- Pratik Madal - UI / Frontend
+- Piyush Pawar - (Synthetic Dataset & Testing)
+- Samarth Sindhe - (Documentation, Slides & Demo)
 
-PhishTriage helps a business decide when to pause a payment or verify a message. Paste an email, invoice text or a URL to see which details triggered warnings, how many points each contributed and what to check next. The browser runs the rules locally without visiting submitted links.
 
-## Run the dashboard
+## 2. Problem Statement
+Small businesses frequently receive suspicious emails, phishing messages and fake invoices. Many do not have dedicated cybersecurity teams to identify these threats.
 
-1. Clone the repository or download and extract the entire ZIP.
-2. Open `index.html` in Chrome or Edge. Keep the scripts and stylesheet in the same folder.
-3. Try the sample invoice, or select **Clear** and choose Email, Invoice or URL.
-4. Enter the content and click **Analyze risk**. Use a trusted domain from your own records for comparison. For invoices, provide both sets of last four digits or leave both blank.
+This can result in:
+- Financial losses.
+- Stolen personal or business information.
+- Unauthorized payments.
+- Compromised accounts.
 
-No server or package installation is required for the dashboard. The external CERT-In and National Cyber Crime Reporting Portal links require internet access.
+## 3. Our Solution
+- **PhishTriage** is a **100% offline**, software-only defensive tool that inspects supplied messages and URL metadata without ever opening live malicious links.
+- It calculates a **transparent 0–100 Risk Score** and maps it to clear verdicts (Low Risk / Safe, Suspicious / Needs Review, High Risk).
+- It explains every suspicious indicator in plain English so non-technical business owners can act safely.
+## 4. Key Features
+ **Phishing Message Detection**
+- Identifies suspicious words and phrases.
+- Detects urgency and threatening language.
+- Flags suspicious payment requests.
 
-## Try the invoice demo
+ **URL Analysis**
+- Identifies suspicious URL patterns.
+- Checks for URL shorteners.
+- Identifies raw IP addresses in URLs.
+- Detects potentially misleading domain names.
 
-Choose **Changed bank details**. The example invoice scores **95/100**.
+ **Risk Assessment**
+- Generates a risk score from 0–100.
+- Categorizes results as Lower Risk, Needs Review or High Risk.
 
-| Signal | Points |
-| --- | ---: |
-| Account ending 8076 differs from 4012 on file | 35 |
-| The sender domain substitutes the digit 1 for the letter l | 30 |
-| The sender requests payment today | 10 |
-| The invoice mentions updated bank details | 20 |
+ **Explainable Results**
+- Displays reasons why a message was flagged.
+- Provides understandable explanations.
 
-Change the invoice account ending to `4012` and analyze again. The score falls to **60**. The sender mismatch and payment instructions still warrant verification. Call the supplier using a number already on file.
+ **Privacy-Aware Review Queue**
+- Stores redacted review summaries locally in the browser.
+- Avoids intentionally transmitting message content to external servers.
 
-## Interpret the results
+ **Safe Reporting Guidance**
+- Provides guidance for reporting cybercrime.
+- Includes official reporting resources such as CERT-In and the National Cyber Crime Reporting Portal.
 
-| Score | Verdict | Suggested action |
-| --- | --- | --- |
-| 0–29 | Low risk* | Few rules matched. Verify sensitive requests independently. |
-| 30–59 | Needs review | Check the sender, destination and requested action. |
-| 60–100 | High risk | Pause the transaction and verify through a trusted channel. |
+## 5. Technology Stack
+- **HTML:** Website structure.
+- **CSS:** Website styling and design.
+- **Python:** Detection logic and functionality.
+- **Browser LocalStorage:** Local review queue.
+- **Git:** Version control.
+- **GitHub:** Team collaboration and source code management.
 
-Scores are rule points capped at 100. They do not estimate the probability of fraud. A low score cannot establish safety.
+## 6. How It Works
+1. User opens the PhishTriage application.
+2. User pastes suspicious email, SMS or invoice content.
+3. The application analyses the message.
+4. The system checks suspicious language and URL characteristics.
+5. A risk score and risk category are generated.
+6. The application displays detected indicators and recommended next steps.
 
-## How it works
-
-- `index.html` and `style.css` provide the dashboard and responsive layout.
-- `app.js` checks message wording, compares invoice details and sender information, and renders results. When a message contains several explicit HTTP(S) links, only the highest scoring link contributes.
-- `urlAnalyzer.js` checks URL structure, shortened links, selected brand lookalikes and differences between displayed and actual destinations.
-- `url.py` is a separate Python experiment with different weights. The dashboard uses JavaScript.
-- [Integration notes](INTEGRATION.md) describe the wiring and manual checks.
-
-## Privacy
-
-The review queue stores time, category, score, verdict and rule names in browser storage when available. It omits the pasted message and account digits. Local storage is unencrypted and persistence can vary by browser. Delete saved cases after a demo. Session activity resets on reload. Downloaded text reports remain on disk until removed.
-
-Use synthetic examples for demonstrations. Avoid entering passwords, full bank details or other confidential data.
-
-## Run the tests
-
-With Node.js installed, open a terminal in the repository folder and run each command separately.
-
-```sh
-node integration.cjs
-node testCases.js
+## 7. Project Structure
+```text
+phishtriage/
+│
+├── index.html
+├── style.css
+├── script.js
+├── analyzer.js
+├── url-checker.js
+├── README.md
+└── assets/
 ```
 
-The first command checks the dashboard logic with simulated browser elements. It covers scoring, repeated links, validation, report privacy and queue actions. Also check the layout, downloads and offline refresh in a real browser.
+## 8. Installation and Usage
+1. Download or clone the project repository.
+2. Open the project folder in Visual Studio Code.
+3. Open `index.html` in a browser.
+4. Paste a sample email or invoice message.
+5. Click the Scan button.
+6. Review the risk score and detection explanation.
 
-The second command evaluates 13 labelled URL examples. A score of 30 or more counts as flagged.
+## 9. Testing
+The application will be evaluated using:
+- Synthetic phishing email samples.
+- Fake invoice examples.
+- Legitimate business messages.
+- Suspicious URL examples.
+- Normal URL examples.
 
-| URL test outcome | Count |
-| --- | ---: |
-| Correctly flagged | 6 |
-| Correctly left unflagged | 6 |
-| False positives | 0 |
-| False negatives | 1 |
+Testing will evaluate detection results, false positives and false negatives.
 
-**12 of 13 URL labels matched (92.3%, displayed as 92%).** The test labels `quiet-site.example` as malicious, but its text triggers no rules and scores zero. The FAIL line records this missed example. These figures cover a small URL test set only. They do not measure email, invoice or real-world detection accuracy.
+## 10. Privacy and Safety
+- Suspicious URLs are inspected as text and are never intentionally opened.
+- Message analysis is designed to run locally in the browser.
+- Review summaries may be redacted before local storage.
+- Browser LocalStorage is not encrypted and should not be treated as a secure vault.
+- Testing uses synthetic or clearly labelled safe examples.
 
-## Limitations
+## 12. Future Improvements
+- Improve detection accuracy.
+- Add more phishing indicators.
+- Improve the user interface.
+- Expand the review queue.
+- Add additional safe reporting guidance.
+- Improve offline functionality.
 
-The prototype cannot authenticate senders, inspect attachments or establish the reputation of a site. It does not expand shortened links. Display-name comparison checks for an embedded email address, and lookalike rules cover limited patterns. Future evaluation should use independent examples of legitimate and fraudulent emails, invoices and URLs.
+## 13. AI Disclosure
+AI tools may be used for learning, brainstorming, debugging and development assistance. Significant AI-assisted code contributions will be disclosed in accordance with hackathon rules.
+
+## 14. Project Status
+**Development in Progress**
+
+This project is being developed as part of HyperLearningTech Winter Hackathon '26.
+
+---
+
+**PhishTriage – Helping Small Businesses Identify Suspicious Messages Before Taking Action.**
