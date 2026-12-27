@@ -10,7 +10,7 @@
 <body>
 <header><nav>
 <strong><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M16 2 29 7v9q0 11-13 18Q3 27 3 16V7Z"/><path d="m9 17 5 5 10-11"/></svg>Phish<span>Triage</span></strong>
-<div class="status">● &nbsp; Offline analysis</div>
+<div class="status">Local analysis · <span id="net"></span></div>
 <a href="#queue">Review queue <b id="count">0</b></a>
 </nav></header>
 <main>
@@ -40,9 +40,13 @@
 <p id="summary"></p>
 <div id="signals"></div>
 <div id="advice"></div>
-<button id="save" disabled>＋ &nbsp; Add to review queue</button>
+<div class="tools"><button id="report" disabled>↓ Save report (.txt)</button><button id="save" disabled>＋ &nbsp; Add to review queue</button></div>
 </section>
 </div>
+<section id="history">
+<div class="row"><h2>Session activity</h2><button id="resetHistory">Clear session</button></div>
+<p id="stats"></p><details><summary>Recent manual scans</summary><div id="recent"></div></details>
+</section>
 <section id="queue"><div class="row"><h2>Review queue</h2><small id="storage"></small></div>
 <p>Only the time, category, score and rule names are saved. Original text stays out of the queue.</p><div id="items"></div></section>
 <footer>Reporting resources · Internet required <a href="https://www.cert-in.org.in/" target="_blank" rel="noopener noreferrer">CERT-In ↗</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">National Cyber Crime Reporting Portal ↗</a></footer>
