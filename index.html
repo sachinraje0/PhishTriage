@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishTriage · CyberShadows</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav>
+<strong><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M16 2 29 7v9q0 11-13 18Q3 27 3 16V7Z"/><path d="m9 17 5 5 10-11"/></svg>Phish<span>Triage</span></strong>
+<div class="status">● &nbsp; Offline analysis</div>
+<a href="#queue">Review queue <b id="count">0</b></a>
+</nav></header>
+<main>
+<div class="intro"><div><small>CYBERSHADOWS &nbsp; / &nbsp; SECURITY DESK</small>
+<h1>Check before you pay.</h1>
+<p>Inspect messages, payment requests and links without opening them.</p></div>
+<select id="sample" aria-label="Load a demo case">
+<option value="">Load a demo case</option><option value="invoice">Demo · Changed bank details</option><option value="email">Demo · Account alert</option><option value="url">Demo · Suspicious link</option><option value="routine">Demo · Routine email</option></select></div>
+<div class="grid">
+<section>
+<div class="row"><h2>Content scanner</h2><small id="demo">DEMO DATA</small></div>
+<div class="tabs"><button data-type="email">Email</button><button data-type="invoice">Invoice</button><button data-type="url">URL</button></div>
+<form id="scan" autocomplete="off">
+<div id="sender" class="pair">
+<label>Display name<input id="display" placeholder="Supplier name"></label>
+<label>Sender email<input id="address" placeholder="billing@supplier.example" type="email"></label></div>
+<label>Trusted domain <em>optional · from your records</em><input id="trusted" placeholder="supplier.example" maxlength="120"></label>
+<div class="pair" id="bank">
+<label>Account on file · last 4<input id="known" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="0000"></label>
+<label>Invoice account · last 4<input id="actual" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="0000"></label></div>
+<label><span id="prompt">Invoice text</span><textarea id="message" required rows="5" maxlength="12000" spellcheck="false" placeholder="Paste text here. Leave out passwords and full account numbers."></textarea></label>
+<div class="actions"><button class="primary">Analyze risk &nbsp; →</button><button type="reset">Clear</button></div>
+</form></section>
+<section aria-live="polite" id="result">
+<div class="row"><h2>Risk assessment</h2><small id="verdict"></small></div>
+<div id="meter"><svg viewBox="0 0 220 125"><path id="track" d="M15 110 A95 95 0 0 1 205 110"/><path id="arc" pathLength="100" d="M15 110 A95 95 0 0 1 205 110"/></svg><div><strong id="score">—</strong><small>OUT OF 100</small></div></div>
+<p id="summary"></p>
+<div id="signals"></div>
+<div id="advice"></div>
+<button id="save" disabled>＋ &nbsp; Add to review queue</button>
+</section>
+</div>
+<section id="queue"><div class="row"><h2>Review queue</h2><small id="storage"></small></div>
+<p>Only the time, category, score and rule names are saved. Original text stays out of the queue.</p><div id="items"></div></section>
+<footer>Reporting resources · Internet required <a href="https://www.cert-in.org.in/" target="_blank" rel="noopener noreferrer">CERT-In ↗</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">National Cyber Crime Reporting Portal ↗</a></footer>
+</main>
+<script src="app.js"></script></body></html>
