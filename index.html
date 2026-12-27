@@ -27,6 +27,7 @@
 <div id="sender" class="pair">
 <label>Display name<input id="display" placeholder="Supplier name"></label>
 <label>Sender email<input id="address" placeholder="billing@supplier.example" type="email"></label></div>
+<label id="shownRow" hidden>Displayed link domain <em>optional · what the message claims</em><input id="shown" maxlength="254" placeholder="shop.example"></label>
 <label>Trusted domain <em>optional · from your records</em><input id="trusted" placeholder="supplier.example" maxlength="120"></label>
 <div class="pair" id="bank">
 <label>Account on file · last 4<input id="known" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="0000"></label>
@@ -51,4 +52,5 @@
 <p>Only the time, category, score and rule names are saved. Original text stays out of the queue.</p><div id="items"></div></section>
 <footer>Reporting resources · Internet required <a href="https://www.cert-in.org.in/" target="_blank" rel="noopener noreferrer">CERT-In ↗</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">National Cyber Crime Reporting Portal ↗</a></footer>
 </main>
+<script src="urlAnalyzer.js"></script>
 <script src="app.js"></script></body></html>
