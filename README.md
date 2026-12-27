@@ -10,10 +10,10 @@
 - **Project Type:** Web-Based Cybersecurity Tool
 - **Team Size:** 4 Members
 ### i. Team Members and Responsibilities 
-- Sachin Raje - Integration & Documentation
+- Sachin Raje - Integration, GitHub, Documentation & Presentation
 - Pratik Madal - UI / Frontend
-- Piyush Pawar - (Synthetic Dataset & Testing)
-- Samarth Sindhe - (Documentation, Slides & Demo)
+- Piyush Pawar - URL analysis & Project testing
+- Samarth Sindhe - Detection logic
 
 
 ## 2. Problem Statement
@@ -60,11 +60,12 @@ This can result in:
 ## 5. Technology Stack
 - **HTML:** Website structure.
 - **CSS:** Website styling and design.
-- **Python:** Detection logic and functionality.
+- **Python:** URL Analysis
+- **JavaScript:** Detection logic and functionality.
 - **Browser LocalStorage:** Local review queue.
 - **Git:** Version control.
 - **GitHub:** Team collaboration and source code management.
-
+  
 ## 6. How It Works
 1. User opens the PhishTriage application.
 2. User pastes suspicious email, SMS or invoice content.
@@ -79,11 +80,13 @@ phishtriage/
 │
 ├── index.html
 ├── style.css
-├── script.js
-├── analyzer.js
-├── url-checker.js
-├── README.md
-└── assets/
+├── app.js
+├── urlAnalyzer.js
+├── integration.cjs
+├── testCases.js
+├── url.py
+├── INTEGRATION.md
+└── README.md
 ```
 
 ## 8. Installation and Usage
