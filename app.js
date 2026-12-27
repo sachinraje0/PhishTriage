@@ -44,7 +44,7 @@ function analyze(data){
  const {message,known,actual}=data;
  if(type==="invoice" && known && actual && known!==actual)
   add("Account digits differ",35,"On file •••• "+known+"   →   Invoice •••• "+actual);
- const trusted=data.trusted.toLowerCase().replace(/^www\./,"");
+ const trusted=(data.trusted || "").toLowerCase().replace(/^www\./,"");
  const from=data.address.toLowerCase().split("@").pop();
  const shown=data.display.toLowerCase().match(/[\w.+-]+@[\w.-]+/);
  if(shown && data.address && shown[0]!==data.address.toLowerCase())
@@ -73,6 +73,34 @@ function analyze(data){
   if(/\b(otp|password|verify your account|login credentials)\b/i.test(message))
    add("Account access language",25,"The message mentions credentials or account verification.");
  }
+
+ // Additional phishing keyword detection
+ if(type !== "url") {
+
+   const suspiciousWords = [
+     "free reward",
+     "claim your prize",
+     "you are a winner",
+     "account suspended",
+     "account blocked",
+     "confidential information",
+     "immediate payment",
+     "send your otp"
+   ];
+
+   const foundWords = suspiciousWords.filter(word =>
+     message.toLowerCase().includes(word)
+   );
+
+   if(foundWords.length > 0) {
+     add(
+       "Suspicious keywords detected",
+       Math.min(foundWords.length * 5, 20),
+       "Found: " + foundWords.join(", ")
+     );
+   }
+ }
+
  return hits;
 }
 function node(tag,value,cls=""){
