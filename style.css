@@ -78,3 +78,4 @@ summary{color:var(--mint);cursor:pointer}
  nav{flex-wrap:wrap;height:auto;padding:12px 0}
  .status{display:block;order:3;width:100%;font-size:12px}
 }
+.evidence{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
