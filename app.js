@@ -1,0 +1,150 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const fields = ["display","address","trusted","known","actual","message"];
+const samples = {
+ invoice:["Northstar Supply","billing@northstar-supp1y.example","northstar-supply.example","4012","8076","Invoice NS-1048  •  ₹48,500\n\nPlease settle this invoice today using our updated bank details. Please send a receipt after payment."],
+ email:["support@acme.example","alert@acme-check.example","acme.example","","","Urgent! Verify your account immediately at http://acme-check.example/login"],
+ url:["","","","","","http://192.0.2.10/login"],
+ routine:["Northstar Supply","billing@northstar-supply.example","northstar-supply.example","","","Attached is the agenda for Friday’s supplier meeting. See you at 10 am."]
+};
+let type, current;
+function clearResult(){
+ current=null;
+ $("demo").hidden=true;
+ $("result").style.removeProperty("--tone");
+ $("verdict").textContent="Waiting";
+ $("score").textContent="—";
+ $("arc").style.display="none";
+ $("summary").textContent="Enter content and select Analyze risk.";
+ $("signals").replaceChildren();
+ $("advice").textContent="Use only the last four digits for account comparisons. Leave out passwords and confidential details.";
+ $("save").disabled=true;
+ $("save").textContent="＋   Add to review queue";
+}
+function selectType(next){
+ type=next;
+ fields.forEach(id=>$(id).value="");
+ document.querySelectorAll("[data-type]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.type===type));
+ $("sender").hidden=type==="url";
+ $("bank").hidden=type!=="invoice";
+ $("prompt").textContent={url:"URL or link text",invoice:"Invoice text",email:"Email body"}[type];
+ $("sample").value="";
+ clearResult();
+}
+document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{
+ if(type!==b.dataset.type) selectType(b.dataset.type);
+});
+$("scan").onreset=e=>{e.preventDefault();selectType(type);$("message").focus()};
+$("scan").oninput=()=>{$("sample").value="";clearResult()};
+
+// Local prototype. Replace this function with the team's detector using the same output shape.
+function analyze(data){
+ const hits=[];
+ const add=(title,points,detail)=>hits.push({title,points,detail});
+ const {message,known,actual}=data;
+ if(type==="invoice" && known && actual && known!==actual)
+  add("Account digits differ",35,"On file •••• "+known+"   →   Invoice •••• "+actual);
+ const trusted=data.trusted.toLowerCase().replace(/^www\./,"");
+ const from=data.address.toLowerCase().split("@").pop();
+ const shown=data.display.toLowerCase().match(/[\w.+-]+@[\w.-]+/);
+ if(shown && data.address && shown[0]!==data.address.toLowerCase())
+  add("Displayed address differs",25,"The address in the display name differs from the sender address.");
+ const links=message.match(/https?:\/\/[^\s<>"']+/gi)||[];
+ if(type==="url" && !links.length)links.push("https://"+message);
+ const urls=[];
+ for(const link of links){
+  try{urls.push(new URL(link))}catch{}
+ }
+ if(type==="url" && !urls.length)throw Error("Enter a valid web address, such as https://shop.example.");
+ const hosts=[from,...urls.map(u=>u.hostname)].filter(Boolean);
+ const other=hosts.find(h=>trusted && h!==trusted && !h.endsWith("."+trusted));
+ if(other){
+  const fold=s=>s.replace(/1/g,"l").replace(/0/g,"o").replace(/[-.]/g,"");
+  add(fold(other)===fold(trusted)?"Lookalike domain":"Unexpected domain",30,other+" differs from "+trusted);
+ }
+ if(urls.some(u=>u.protocol==="http:"))add("Unencrypted link",15,"The link uses HTTP.");
+ if(urls.some(u=>/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)))add("Numeric host",25,"The link uses an IP address.");
+ if(urls.some(u=>["bit.ly","tinyurl.com","t.co"].includes(u.hostname)))add("Shortened link",15,"The destination is hidden.");
+ if(type!=="url"){
+  if(/\b(urgent|immediately|today|within an hour|final warning)\b/i.test(message))
+   add("Time pressure",10,"The sender asks you to act quickly.");
+  if(/(updated|new|changed|change of)\s+(bank|payment|account)|bank details (have )?changed/i.test(message))
+   add("Payment details changed",20,"The message mentions new payment instructions.");
+  if(/\b(otp|password|verify your account|login credentials)\b/i.test(message))
+   add("Account access language",25,"The message mentions credentials or account verification.");
+ }
+ return hits;
+}
+function node(tag,value,cls=""){
+ const el=document.createElement(tag);
+ el.textContent=value; el.className=cls; return el;
+}
+function run(){
+ const demo=$("sample").value;
+ clearResult();
+ $("demo").hidden=!demo;
+ const data=Object.fromEntries(fields.map(id=>[id,$(id).value.trim()]));
+ if(!data.message){$("summary").textContent="Enter some text first.";return}
+ let hits;
+ try{hits=analyze(data)}catch(error){$("summary").textContent=error.message;return}
+ const score=Math.min(100,hits.reduce((s,h)=>s+h.points,0));
+ const level=score>=60?2:score>=30?1:0;
+ const verdict=["Safe*","Needs review","High risk"][level];
+ $("result").style.setProperty("--tone",["#69eed1","#ffcb73","#ff896f"][level]);
+ $("verdict").textContent=verdict;
+ $("score").textContent=score;
+ $("arc").style.display=score?"block":"none";
+ $("arc").style.strokeDasharray=score+" 100";
+ $("summary").textContent=hits.length+" signals · Rule score capped at 100, not a probability";
+ hits.forEach(h=>{
+  const line=node("div","","signal"), title=node("div","","row");
+  title.append(node("strong",h.title),node("b","+"+h.points));
+  line.append(title,node("p",h.detail));
+  $("signals").append(line);
+ });
+ $("advice").textContent=level===0?"*Few or no rules matched. Safety is unverified. Confirm sensitive requests independently.":type==="invoice"?"Pause payment. Call the supplier using a number already in your records to verify the account.":"Leave links unopened. Check the request through a familiar app or a trusted contact.";
+ current={type,score,verdict,rules:hits.map(h=>h.title)};
+ $("save").disabled=!level;
+}
+$("scan").onsubmit=e=>{e.preventDefault();run()};
+function loadSample(key){
+ if(!key){selectType(type);return}
+ selectType(key==="routine"?"email":key);
+ $("sample").value=key;
+ fields.forEach((id,i)=>$(id).value=samples[key][i]);
+ run();
+}
+$("sample").onchange=e=>loadSample(e.target.value);
+
+// Only fixed rule names and triage metadata enter storage.
+const key="cybershadows.queue.v2";
+let queue=[], local=true;
+try{
+ const rows=JSON.parse(localStorage.getItem(key)||"[]");
+ if(!Array.isArray(rows)||!rows.every(r=>r&&Array.isArray(r.rules)))throw Error();
+ queue=rows;
+}catch{local=false}
+function renderQueue(){
+ $("storage").textContent=local?"THIS BROWSER":"SESSION ONLY";
+ $("count").textContent=queue.length;
+ $("items").textContent=queue.length?"":"No cases saved.";
+ queue.forEach((row,i)=>{
+  const entry=node("div","","entry row");
+  const text=node("div",row.type+" · "+row.verdict+" · "+row.score+"/100 · "+row.time);
+  text.append(node("p",row.rules.join(" • ")));
+  const remove=node("button","Delete");
+  remove.onclick=()=>{queue.splice(i,1);persist()};
+  entry.append(text,remove);$("items").append(entry);
+ });
+}
+function persist(){
+ if(local)try{localStorage.setItem(key,JSON.stringify(queue))}catch{local=false;alert("Storage unavailable. Changes apply only to this session. Previous local records may remain.")}
+ renderQueue();
+}
+$("save").onclick=()=>{
+ if(!current||current.score<30)return;
+ queue.unshift({...current,time:new Date().toLocaleString()});
+ persist();$("save").disabled=true;$("save").textContent="Saved to review queue";
+};
+renderQueue();
+loadSample("invoice");
