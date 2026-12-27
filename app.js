@@ -10,6 +10,7 @@ const samples = {
 let type, current;
 function clearResult(){
  current=null;
+ $("report").disabled=true;
  $("demo").hidden=true;
  $("result").style.removeProperty("--tone");
  $("verdict").textContent="Waiting";
@@ -79,7 +80,7 @@ function node(tag,value,cls=""){
  const el=document.createElement(tag);
  el.textContent=value; el.className=cls; return el;
 }
-function run(){
+function run(manual=false){
  const demo=$("sample").value;
  clearResult();
  $("demo").hidden=!demo;
@@ -99,14 +100,18 @@ function run(){
  hits.forEach(h=>{
   const line=node("div","","signal"), title=node("div","","row");
   title.append(node("strong",h.title),node("b","+"+h.points));
-  line.append(title,node("p",h.detail));
+  line.append(title,explain(h,data));
   $("signals").append(line);
  });
  $("advice").textContent=level===0?"*Few or no rules matched. Safety is unverified. Confirm sensitive requests independently.":type==="invoice"?"Pause payment. Call the supplier using a number already in your records to verify the account.":"Leave links unopened. Check the request through a familiar app or a trusted contact.";
  current={type,score,verdict,rules:hits.map(h=>h.title)};
+ $("report").disabled=false;
+ if(manual) record(current);
+ if(score && !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  $("arc").animate([{strokeDasharray:"0 100"},{strokeDasharray:score+" 100"}],{duration:550,easing:"ease-out"});
  $("save").disabled=!level;
 }
-$("scan").onsubmit=e=>{e.preventDefault();run()};
+$("scan").onsubmit=e=>{e.preventDefault();run(true)};
 function loadSample(key){
  if(!key){selectType(type);return}
  selectType(key==="routine"?"email":key);
@@ -147,4 +152,72 @@ $("save").onclick=()=>{
  persist();$("save").disabled=true;$("save").textContent="Saved to review queue";
 };
 renderQueue();
+
+// Highlight only the rule evidence on screen. No entered text in exports.
+function explain(hit,data){
+ const p=node("p","");
+ if(hit.title==="Lookalike domain"){
+  const [observed,expected]=hit.detail.split(" differs from ");
+  for(const [label,word,other] of [["Received",observed,expected],["Trusted",expected,observed]]){
+   const row=node("div",label+"  ","compare");
+   let a=0,b=0;
+   while(a<word.length && word[a]===other[a])a++;
+   while(b<Math.min(word.length,other.length)-a && word.at(-1-b)===other.at(-1-b))b++;
+   row.append(word.slice(0,a),node("mark",word.slice(a,word.length-b)||"∅"),word.slice(word.length-b));
+   p.append(row);
+  }
+  return p;
+ }
+ p.textContent=hit.detail;
+ const patterns={
+  "Time pressure":/\b(urgent|immediately|today|within an hour|final warning)\b/i,
+  "Payment details changed":/(updated|new|changed|change of)\s+(bank|payment|account)|bank details (have )?changed/i,
+  "Account access language":/\b(otp|password|verify your account|login credentials)\b/i
+ };
+ const pattern=patterns[hit.title];
+ if(pattern){
+  const matched=data.message.match(pattern);
+  if(matched)p.append(" ",node("mark",matched[0]));
+ }
+ return p;
+}
+function network(){
+ $("net").textContent=navigator.onLine?"Network available":"Offline";
+}
+window.addEventListener("online",network);
+window.addEventListener("offline",network);
+network();
+let total=0,flagged=0,high=0;
+function record(item){
+ if(item){
+  total++;
+  if(item.score>=30)flagged++;
+  if(item.score>=60)high++;
+  $("recent").prepend(node("p",[new Date().toLocaleTimeString(),item.type,item.score+"/100",item.verdict].join(" · ")));
+  if($("recent").childElementCount>10)$("recent").lastElementChild.remove();
+ }
+ $("stats").textContent=total+" manual scans   ·   "+flagged+" flagged   ·   "+high+" high risk   ·   Resets on reload";
+}
+$("resetHistory").onclick=()=>{
+ total=flagged=high=0;
+ $("recent").replaceChildren();
+ record();
+};
+record();
+function reportText(item){
+ return ["PhishTriage | CyberShadows", "Exported "+new Date().toLocaleString(),
+ "Category: "+item.type,"Rule score: "+item.score+"/100","Verdict: "+item.verdict,
+ "", "Signals",...item.rules.map(x=>"- "+x),item.rules.length?"":"No rules matched.",
+ $("advice").textContent,"","Rule-based triage only. Scores are not probabilities. Safety is not guaranteed.",
+ "Original text, addresses and account digits omitted."].join("\r\n");
+}
+$("report").onclick=()=>{
+ if(!current)return;
+ const a=node("a","");
+ a.download="PhishTriage-"+Date.now()+".txt";
+ a.href=URL.createObjectURL(new Blob([reportText(current)],{type:"text/plain;charset=utf-8"}));
+ document.body.append(a);
+ a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
 loadSample("invoice");
